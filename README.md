@@ -1,80 +1,91 @@
-# DropYacht Checkers Assessment
+# Checkers Game
 
+A Python implementation of Checkers (draughts) on an 8×8 board. Logic and rules only—no GUI. Black and white move and capture diagonally; pieces promote to kings on the opponent's back row.
 
-This project requires you to implement the rules of a Checkers game in Python. You are required to implement all the functions in the [board.py](src/board.py) file. **Please read the entire Readme before getting started!** Note: If you don't know the basic rules of checkers, please read the appendix or watch this [video explanation](https://www.youtube.com/watch?v=GnHQJ-PSBB0&ab_channel=TripleSGames).
+## Table of contents
 
-The unit tests in the [test/test_checkers.py](test/test_checkers.py) file should pass if the functions in [board.py](src/board.py) are implemented correctly.
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Running the tests](#running-the-tests)
+- [Project structure](#project-structure)
+- [Board layout](#board-layout)
+- [Rules summary](#rules-summary)
+
+## Features
+
+- **Board**: 8×8 grid, standard starting layout (black rows 0–2, white rows 5–7, on dark squares).
+- **Pieces**: Regular (`b`/`w`) move and capture forward diagonally; kings (`bK`/`wK`) move and capture in both diagonal directions.
+- **Rules**: Black moves first. Forced captures; double (or more) jumps in one turn via repeated `move()` calls; promotion to king on the back row.
+- **API**: [src/board.py](src/board.py) — `Board` with `get_piece_at`, `is_valid_move`, `move`, `display_board`; attributes `current_player` and `winner`. Invalid or out-of-turn moves raise `ValueError` (`'Invalid move'`).
 
 ## Requirements
 
-The [test/test_checkers.py](test/test_checkers.py) file should not be modified. If you would like to add your own unit tests, you can add these in a separate file in the `test` directory.
+- Python 3.11
+- See [requirements.txt](requirements.txt) (pytest for tests).
 
-The [requirements.txt](requirements.txt) file should only be modified in order to add any third-party dependencies required for your solution. Please note that all third-party dependencies required for your solution **MUST** be added to the [requirements.txt](requirements.txt) file, otherwise our GitHub Actions workflow that validates your solution will not pass.
+## Installation
 
-The `pytest` version should not be changed.
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-Your solution must use/be compatible with `Python version 3.11`.
+## Usage
 
-## What We'll Be Checking For
+```python
+from src.board import Board
 
-We're not expecting a time/space efficient solution, but we want candidates to show senior engineer level thinking. Given that, the code has been left intentionally sparse. We're looking for:
+board = Board()
+board.display_board()  # Print the initial 8×8 board
 
-1. Proper abstractions
-2. Code Readability, including code comments
-3. If you have time, additional testing that captures edge cases
+# Positions (row, col); top-left is (0, 0). Black moves first.
+board.move((2, 2), (3, 3))   # Black
+board.move((5, 1), (4, 0))   # White
 
-## Board Setup
-The board is a 2D list of size 8x8. The black pieces are positioned at the odd-indexed positions on the even-indexed rows and at the even-indexed positions on the odd-indexed rows for the first three rows (row indexes 0, 1 and 2).
+board.get_piece_at((3, 3))       # 'b'
+board.is_valid_move((3, 3), (4, 2))  # True or False
+board.current_player              # 'white'
+```
 
-Here are the positions for black pieces:
+## Running the tests
 
-Row 0: (0,0), (0,2), (0,4), (0,6)
+From the project root:
 
-Row 1: (1,1), (1,3), (1,5), (1,7)
+```bash
+pytest
+```
 
-Row 2: (2,0), (2,2), (2,4), (2,6)
+[test/test_checkers.py](test/test_checkers.py) covers setup, moves, captures, and king promotion. Add more tests in other files under `test/`.
 
-The white pieces are positioned similarly but start at row index 5.
+## Project structure
 
-Here are the positions for white pieces:
+```
+├── src/
+│   └── board.py      # Board class and game logic
+├── test/
+│   └── test_checkers.py
+├── requirements.txt
+└── README.md
+```
 
-Row 5: (5,1), (5,3), (5,5), (5,7)
+## Board layout
 
-Row 6: (6,0), (6,2), (6,4), (6,6)
+Positions are `(row, col)`; top-left is `(0, 0)`.
 
-Row 7: (7,1), (7,3), (7,5), (7,7)
+| Side  | Rows | Cells |
+|-------|------|--------|
+| Black | 0–2  | Row 0: (0,0), (0,2), (0,4), (0,6); Row 1: (1,1), (1,3), (1,5), (1,7); Row 2: (2,0), (2,2), (2,4), (2,6) |
+| White | 5–7  | Row 5: (5,1), (5,3), (5,5), (5,7); Row 6: (6,0), (6,2), (6,4), (6,6); Row 7: (7,1), (7,3), (7,5), (7,7) |
 
-## King Movements
+## Rules summary
 
-The only difference between a regular piece ('b' or 'w') and a king piece ('bK' or 'wK') is that the king pieces can move and capture both forwards and backwards (diagonally), while regular pieces can only move and capture forwards. Note that kings cannot skip spaces, and they cannot move in all 8 directions; they are still restricted to moving diagonally. **Be sure to check for backwards captures for kings.**
+- Regular pieces: one diagonal step forward; must jump if an opponent is diagonally in front with an empty square behind.
+- Kings: same, but can move and capture in both diagonal directions.
+- Promotion: piece reaching the opponent's last row becomes a king.
+- Forced jumps: if any jump is available, a jump must be played; double (or more) jumps are one turn with one `move()` per jump.
+- Black starts. Wrong turn or invalid move → `ValueError` (`'Invalid move'`).
 
-## Turns
-
-Track which player's turn it is. **Black starts the game in checkers, unlike chess.** If someone takes a move out of turn, raise a `ValueError`. If you have extra time, for bonus points, implement a **get_winner** to check for the winner.
-
-## Forced Moves/Jumps
-
-If a player can jump, they must jump. This includes backwards jumps for kings, and double (or triple, etc.) jumps. *Hint: a commonly made mistake in this coding assessment is that a checkers player can "double jump" with two separate pieces.*
-
-## Double/Multiple Jumps
-
-Each call to `move()` should be a single jump. In the case of double jumps, the `move()` method will be called twice, once for each jump. If there is a double jump available, do not change your internal tracking of the turn to the next player - the player with the double jump available must take it. If a player becomes king through a jump, he/she can (and must) continue the turn through a backwards jump if available.
-
-## Appendix: Rules of Checkers
-
-Checkers is played on an 8x8 chess board. The game starts with each player having 12 pieces, black and white, arranged on the dark squares of the board. The pieces can only move diagonally.
-
-1. Regular pieces can only move diagonally forward one space. (In the case of black, from row 2 to row 3, for example).
-2. If an opponent's piece is diagonally in front of your piece and the space behind the opponent's piece is free, your piece can jump over the opponent's piece, capturing it.
-3. If a piece reaches the last row on the opponent's side, it becomes a King. Kings can move and capture diagonally forwards and backwards.
-
-Good luck!
-## License
-
-At CodeScreen, we strongly value the integrity and privacy of our assessments. As a result, this repository is under exclusive copyright, which means you **do not** have permission to share your solution to this test publicly (i.e., inside a public GitHub/GitLab repo, on Reddit, etc.). <br>
-
-## Submitting your solution
-
-Please push your changes to the `main branch` of this repository. You can push one or more commits. <br>
-
-Once you are finished with the task, please click the `Submit Solution` link on <a href="https://app.codescreen.com/candidate/030e0052-924c-4dde-867b-412555b4a4fc" target="_blank">this screen</a>.
+Rules [video](https://www.youtube.com/watch?v=GnHQJ-PSBB0&ab_channel=TripleSGames).
